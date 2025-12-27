@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2026</title>
+    <style>
+        /* --- 1. पेज की सेटिंग --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a0000;
+            background-image: radial-gradient(circle, #3d0000 0%, #0f0000 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            /* Ad के लिए नीचे जगह छोड़ी है */
+            padding-bottom: 70px; 
+        }
+
+        /* --- 2. फुल स्क्रीन पटाखे (Canvas - Transparent) --- */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* क्लिक आर-पार हो सके */
+            z-index: 9999; 
+            background: transparent;
+        }
+
+        /* --- 3. ऊपर की धारी --- */
+        .top-strip {
+            width: 100%;
+            height: 20px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #ffcc00,
+                #ffcc00 10px,
+                #ff8800 10px,
+                #ff8800 20px
+            );
+            box-shadow: 0 0 15px #ff4500;
+            position: fixed;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* --- 4. मेन कार्ड --- */
+        .card-container {
+            margin-top: 50px;
+            width: 90%;
+            max-width: 450px;
+            background: rgba(20, 0, 0, 0.5);
+            border: 2px solid #ffcc00;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 0 40px rgba(255, 69, 0, 0.4); 
+            z-index: 50;
+            position: relative;
+        }
+
+        h1 {
+            color: #ffcc00;
+            font-size: 2.2rem;
+            margin: 5px 0 15px 0;
+            font-weight: 800;
+            text-shadow: 2px 2px 0px #fff, 0 0 10px #ff0000;
+            text-transform: uppercase;
+        }
+
+        /* भेजने वाले का नाम */
+        #senderDisplay {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #ffcc00;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        .image-box {
+            border: 3px solid #ffd700;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 25px #ff8800;
+            background: #000;
+            margin-bottom: 20px;
+        }
+
+        .image-box img {
+            width: 100%;
+            display: block;
+        }
+
+        .hindi-text {
+            font-size: 1.4rem;
+            font-weight: bold;
+            line-height: 1.5;
+            color: #ffffff;
+            text-shadow: 0 0 10px #ffcc00;
+        }
+
+        /* --- 5. इनपुट और बटन (Ad के ऊपर) --- */
+        .input-container {
+            background: #2a0505;
+            padding: 20px;
+            border-radius: 25px 25px 0 0;
+            border-top: 3px solid #ffcc00;
+            width: 100%;
+            max-width: 450px;
+            position: fixed;
+            /* Ad की height (60px) + थोड़ा गैप */
+            bottom: 60px; 
+            z-index: 1000;
+            box-sizing: border-box;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.9);
+        }
+
+        .instruction {
+            font-size: 0.9rem;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"] {
+            width: 90%;
+            padding: 12px;
+            border-radius: 30px;
+            border: 2px solid #ffcc00;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #500000;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .share-button {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 95%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .share-button:active {
+            transform: scale(0.95);
+        }
+
+        .share-button svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        /* --- 6. ADVERTISEMENT SECTION (सबसे नीचे) --- */
+        .ad-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px; /* Ad Height */
+            background-color: #000; /* Ad background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000; /* Input box से भी ऊपर (अगर ओवरलैप हो) */
+            overflow: hidden;
+            border-top: 1px solid #333;
+        }
+
+        /* स्पेस ताकि कंटेंट छिपे नहीं */
+        .spacer {
+            height: 250px; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Canvas (पटाखे) -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="top-strip"></div>
+
+    <!-- Main Card Content -->
+    <div class="card-container">
+        <h1 id="mainTitle">HAPPY NEW YEAR</h1>
+        
+        <div id="senderDisplay"></div>
+        
+        <div class="image-box">
+            <img src="newyear2026.gif" alt="New Year 2026" onerror="this.src='https://media.tenor.com/46Z0o6wYwVIAAAAC/happy-new-year-fireworks.gif'">
+        </div>
+
+        <div class="hindi-text">
+            आपको और आपके परिवार को <br>
+            नए साल 2026 की <br>
+            हार्दिक शुभकामनाएँ ✨
+        </div>
+        <div class="spacer"></div>
+    </div>
+
+    <!-- Input Section (Ad के थोड़ा ऊपर) -->
+    <div class="input-container">
+        <div class="instruction">👇 अपना नाम लिखें और जादू देखें 👇</div>
+        <input type="text" id="nameInput" placeholder="अपना नाम यहाँ लिखें...">
+        <br>
+        <button class="share-button" onclick="shareLink()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.969.587 1.961.908 3.054.908 3.179 0 5.766-2.587 5.766-5.766.001-3.181-2.585-5.769-5.766-5.769zm10.749 6.273c.007 5.719-4.887 10.976-10.749 10.976-1.78 0-3.529-.461-5.074-1.258l-5.748 1.503 1.536-5.602c-.931-1.611-1.423-3.468-1.427-5.385.006-5.947 5.097-10.842 11.026-10.842 5.926 0 10.939 4.882 10.436 10.608zm-14.869 6.229l-1.076.282c-.676.177-1.12.584-1.006 1.134.184.894 1.147 2.015 2.109 2.109.52.051 1.229-.427 1.488-.95l.389-.785c.29-.584-.069-1.226-.641-1.486l-.508-.231c-.392-.178-.519-.684-.231-1.036l.243-.3c.483-.591 1.282-.943 2.036-.943.084 0 .167.004.25.013.784.077 1.341.636 1.455 1.399l.135.912c.11.745.836 1.25 1.587 1.109l.666-.125c.75-.141 1.155-.916.899-1.619l-.388-1.066c-.198-.545.109-1.144.666-1.303l.872-.25c.557-.159.957-.714.87-1.294l-.193-1.293c-.087-.58-.646-.968-1.215-.843l-.794.174c-.569.125-1.133-.243-1.248-.82l-.123-.614c-.114-.576.26-1.142.836-1.265l.598-.128c.575-.123.949-.707.825-1.289l-.299-1.401c-.124-.582-.728-.94-1.311-.798l-1.227.299c-.583.142-.924.75-.758 1.328l.217.756c.166.578-.179 1.181-.762 1.324l-1.085.266c-.583.143-.924.75-.758 1.328l.254.887c.166.579-.179 1.181-.762 1.324l-.872.214z"/></svg>
+            Share
+        </button>
+    </div>
+
+    <!-- 7. AD CODE HERE (Sabse Neeche) -->
+    <div class="ad-section">
+        <script>
+            atOptions = {
+                'key' : '892dace3e70af8472e60e198dc209623',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+            };
+        </script>
+        <script src="https://www.highperformanceformat.com/892dace3e70af8472e60e198dc209623/invoke.js"></script>
+    </div>
+
+    <script>
+        // --- Logic ---
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const name = params.get('n');
+
+            if (name) {
+                const decodedName = decodeURIComponent(name);
+                document.getElementById('senderDisplay').style.display = "block";
+                document.getElementById('senderDisplay').innerText = "From: " + decodedName;
+                document.title = decodedName + " ने शुभकामना भेजी है!";
+            }
+            initFireworks();
+        };
+
+        async function shareLink() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) {
+                alert("कृपया पहले अपना नाम लिखें!");
+                return;
+            }
+
+            const baseUrl = window.location.href.split('?')[0];
+            const finalLink = `${baseUrl}?n=${encodeURIComponent(name)}`;
+            const message = `*${name}* ने आपको नए साल 2026 की शुभकामना भेजी है! 🎇\nअभी अपना नाम लिखकर विश भेजें 👇\n`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Happy New Year 2026',
+                        text: message,
+                        url: finalLink
+                    });
+                } catch (err) {
+                    console.log('Share canceled');
+                }
+            } else {
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(message + " " + finalLink)}`;
+                window.open(waUrl, '_blank');
+            }
+        }
+
+        // --- Firecrackers (Transparent Background Fix) ---
+        function initFireworks() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            let particles = [];
+
+            function Particle(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8, 
+                    y: (Math.random() - 0.5) * 8 
+                };
+                this.alpha = 1;
+                this.friction = 0.96;
+                this.gravity = 0.05;
+            }
+
+            Particle.prototype.draw = function() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            };
+
+            Particle.prototype.update = function() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.015;
+            };
+
+            function createFirework() {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height * 0.7);
+                const colors = ['#ff0000', '#ffd700', '#00ff00', '#00ffff', '#ff00ff', '#ffffff', '#FF5733'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 60; i++) {
+                    particles.push(new Particle(x, y, color));
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                // Clear Rect for Transparent Background
+                ctx.clearRect(0, 0, canvas.width, canvas.height); 
+
+                particles.forEach((p, index) => {
+                    if (p.alpha > 0) {
+                        p.update();
+                        p.draw();
+                    } else {
+                        particles.splice(index, 1);
+                    }
+                });
+
+                if (Math.random() < 0.05) { 
+                    createFirework();
+                }
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
